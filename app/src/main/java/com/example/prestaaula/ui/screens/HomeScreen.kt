@@ -24,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +49,8 @@ fun HomeScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onDocenteClick: () -> Unit,
     onCraClick: () -> Unit,
-    onAdministracionClick: () -> Unit
+    onAdministracionClick: () -> Unit,
+    onCatalogoRemotoClick: () -> Unit
 ) {
     var mostrarTema by remember { mutableStateOf(false) }
 
@@ -164,6 +166,13 @@ fun HomeScreen(
                     descripcion = "Reportes y actividad",
                     onClick = onAdministracionClick
                 )
+            }
+
+            OutlinedButton(
+                onClick = onCatalogoRemotoClick,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Catálogo remoto de práctica")
             }
 
             Text(

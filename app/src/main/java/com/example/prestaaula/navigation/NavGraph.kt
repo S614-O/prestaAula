@@ -5,6 +5,9 @@ package com.example.prestaaula.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -20,6 +23,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.prestaaula.model.Rol
 import com.example.prestaaula.ui.screens.HomeScreen
+import com.example.prestaaula.ui.screens.CatalogoRemotoScreen
+import com.example.prestaaula.ui.screens.EquipoRemotoDetalleScreen
+import com.example.prestaaula.red.EquiposPracticaViewModel
 import com.example.prestaaula.ui.screens.InventarioScreen
 import com.example.prestaaula.ui.screens.LoginScreen
 import com.example.prestaaula.ui.screens.MisReservasScreen
@@ -58,6 +64,8 @@ fun NavGraph(
     onThemeModeChange: (ThemeMode) -> Unit
 ) {
     val navController = rememberNavController()
+    // Este ViewModel se comparte entre la lista remota y su detalle
+    val equiposRemotosViewModel: EquiposPracticaViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -80,7 +88,8 @@ fun NavGraph(
                 onThemeModeChange = onThemeModeChange,
                 onDocenteClick = { navController.navigate(Routes.login(Rol.DOCENTE)) },
                 onCraClick = { navController.navigate(Routes.login(Rol.ENCARGADO_CRA)) },
-                onAdministracionClick = { navController.navigate(Routes.login(Rol.ADMINISTRACION)) }
+                onAdministracionClick = { navController.navigate(Routes.login(Rol.ADMINISTRACION)) },
+                onCatalogoRemotoClick = { navController.navigate(Routes.CATALOGO_REMOTO) }
             )
         }
 
@@ -235,6 +244,36 @@ fun NavGraph(
                 onBack = { navController.navigateBackSafely() },
                 onAgregarEquipo = onAgregarEquipo,
                 onConfirmarDevolucion = onRegistrarDevolucion
+            )
+        }
+
+        composable(
+            route = Routes.CATALOGO_REMOTO,
+            enterTransition = { entrarDesdeDerecha() },
+            exitTransition = { salirHaciaIzquierda() },
+            popEnterTransition = { volverDesdeIzquierda() },
+            popExitTransition = { salirHaciaDerecha() }
+        ) {
+            CatalogoRemotoScreen(
+                viewModel = equiposRemotosViewModel,
+                onEquipoClick = { id -> navController.navigate(Routes.equipoRemoto(id)) },
+                onBack = { navController.navigateBackSafely() }
+            )
+        }
+
+        composable(
+            route = Routes.EQUIPO_REMOTO_PATTERN,
+            arguments = listOf(navArgument(Routes.EQUIPO_REMOTO_ARG) { type = NavType.IntType }),
+            enterTransition = { entrarDesdeDerecha() },
+            exitTransition = { salirHaciaIzquierda() },
+            popEnterTransition = { volverDesdeIzquierda() },
+            popExitTransition = { salirHaciaDerecha() }
+        ) { backStackEntry ->
+            val equipoId = backStackEntry.arguments?.getInt(Routes.EQUIPO_REMOTO_ARG) ?: 0
+            EquipoRemotoDetalleScreen(
+                equipoId = equipoId,
+                viewModel = equiposRemotosViewModel,
+                onBack = { navController.navigateBackSafely() }
             )
         }
 
