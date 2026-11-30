@@ -13,6 +13,11 @@ object Routes {
     const val MIS_RESERVAS = "mis_reservas"
     const val REGISTRAR_DEVOLUCION = "registrar_devolucion"
     const val REPORTES = "reportes"
+    const val CATALOGO_REMOTO = "catalogo_remoto"
+    const val EQUIPO_REMOTO_PATTERN = "equipo_remoto/{equipoRemotoId}"
+    const val EQUIPO_REMOTO_ARG = "equipoRemotoId"
+
+    fun equipoRemoto(id: Int): String = "equipo_remoto/$id"
 
     // La ruta lleva el rol para que el login sepa a quien esta dando acceso
     fun login(rol: Rol): String = "login/${rol.name}"
